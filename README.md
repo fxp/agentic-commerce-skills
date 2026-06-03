@@ -112,6 +112,26 @@ agentic-commerce-skills/
 
 ---
 
+## Related & reference implementations / 相关项目与落地实现
+
+These skills describe the *protocol shape*. For a real, **hardware-backed** UCP implementation:
+
+- **[fxp/vending-protocol](https://github.com/fxp/vending-protocol)** — battle-tested protocols
+  + Claude skills for vending machines / unmanned retail. Its
+  [`adapters/ucp/`](https://github.com/fxp/vending-protocol/tree/main/adapters/ucp) exposes a
+  physical WM800 serial vending machine as a UCP REST service (with a hardware-free **mock
+  server + 71 protocol tests**). Its
+  [`references/mapping.md`](https://github.com/fxp/vending-protocol/blob/main/adapters/ucp/references/mapping.md)
+  is a candid **UCP compliance-gap analysis** against the exact fields these skills document —
+  `/checkout-sessions` (vs `/v1/checkout`), `status: completed`, required `currency` / `totals`,
+  RFC 9421 signatures, `UCP-Agent` / `Idempotency-Key`. A great real-world **pitfalls checklist**.
+
+这些 skill 描述**协议形态**;真实硬件落地见 vending-protocol 的 UCP 适配器——把实体 WM800 串口
+贩卖机暴露成 UCP REST(带无硬件 mock + 71 个测试)。其 `mapping.md` 是对照本库所记同一批字段的
+**合规差距分析**,可直接当"实现避坑清单"。
+
+---
+
 ## Status / 状态
 
 This is an early, community-maintained skill library tracking a **fast-evolving** standard.
