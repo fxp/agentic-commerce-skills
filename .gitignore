@@ -1,0 +1,22 @@
+# macOS / iCloud
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+.iCloud*
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Node (if tooling is added later)
+node_modules/
+dist/
+.env
+.env.*
+
+# Python (if validators are added later)
+__pycache__/
+*.pyc
+.venv/
