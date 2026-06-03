@@ -9,7 +9,7 @@
 > `SKILL.md`。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Skills](https://img.shields.io/badge/skills-6-success.svg)](SKILLS.md)
+[![Skills](https://img.shields.io/badge/skills-7-success.svg)](SKILLS.md)
 [![Framework: UCP](https://img.shields.io/badge/framework-Google%20UCP-4285F4.svg)](docs/ucp-primer.md)
 
 ---
@@ -32,25 +32,31 @@ demand.
 
 ---
 
-## The framework: UCP lifecycle → skills / 框架：UCP 旅程映射到 skills
+## The framework: UCP capabilities → skills / 框架：UCP 能力映射到 skills
 
-UCP defines five core capabilities spanning the full shopping journey. Each maps to one or
-more skills here.
+Each skill maps to a **real UCP capability identifier** (verified against the UCP spec), not a
+marketing label. Two important truths from the spec: **the cart is not a separate capability —
+it is the `line_items` of a checkout session**, and **core UCP has no agent-facing catalog
+"search" endpoint — discovery is product-feed/index based.**
 
-UCP 定义了贯穿购物全程的五大核心能力，每项对应本仓库的一个或多个 skill：
+每个 skill 对应一个**真实的 UCP 能力标识符**(已对照 spec 核对)。两点重要事实:**购物车不是独立
+能力——它就是 checkout session 的 `line_items`**;**核心 UCP 没有给 agent 调的目录"搜索"端点——
+发现走商品 feed/索引**。
 
-| # | UCP capability / 能力 | Journey stage / 阶段 | Skill |
-|---|----------------------|---------------------|-------|
-| 1 | Catalog Search & Lookup | Discovery / 发现 | [`ucp-catalog-search`](skills/01-discovery/ucp-catalog-search/SKILL.md) |
-| 2 | Cart Building | Selection / 选购 | [`ucp-cart-builder`](skills/02-cart/ucp-cart-builder/SKILL.md) |
-| 3 | Identity Linking | Auth / 身份 | [`ucp-identity-linking`](skills/03-identity/ucp-identity-linking/SKILL.md) |
-| 4 | Checkout | Transaction / 结算 | [`ucp-checkout-session`](skills/04-checkout/ucp-checkout-session/SKILL.md) |
-| 4a | Payment (AP2 layer) | Payment proof / 支付证明 | [`ap2-payment-mandate`](skills/04-checkout/ap2-payment-mandate/SKILL.md) |
-| 5 | Order Management | Post-purchase / 售后 | [`ucp-order-management`](skills/05-orders/ucp-order-management/SKILL.md) |
+| Capability ID / 能力标识符 | Stage / 阶段 | Skill |
+|---------------------------|-------------|-------|
+| *(Merchant Center feed + `/.well-known/ucp`)* | Discovery / 发现 | [`ucp-product-discovery`](skills/01-discovery/ucp-product-discovery/SKILL.md) |
+| `dev.ucp.common.identity_linking` | Identity / 身份 | [`ucp-identity-linking`](skills/02-identity/ucp-identity-linking/SKILL.md) |
+| `dev.ucp.shopping.checkout` *(incl. cart)* | Checkout / 结算 | [`ucp-checkout-session`](skills/03-checkout/ucp-checkout-session/SKILL.md) |
+| `dev.ucp.shopping.fulfillment` | Checkout / 履约 | [`ucp-fulfillment`](skills/03-checkout/ucp-fulfillment/SKILL.md) |
+| `dev.ucp.shopping.discount` | Checkout / 折扣 | [`ucp-discount`](skills/03-checkout/ucp-discount/SKILL.md) |
+| AP2 mandates (VDC) + UCP Payment Token Exchange | Payment / 支付 | [`ap2-payment-mandate`](skills/03-checkout/ap2-payment-mandate/SKILL.md) |
+| `dev.ucp.shopping.order` | Orders / 售后 | [`ucp-order-management`](skills/04-orders/ucp-order-management/SKILL.md) |
 
 ```
-Discovery ──▶ Cart ──▶ Identity ──▶ Checkout ──▶ (AP2 payment proof) ──▶ Orders
-  搜索        购物车      身份绑定      结算            支付授权证明           订单售后
+Discovery ──▶ ┌─────────────── Checkout session (dev.ucp.shopping.checkout) ───────────────┐ ──▶ Orders
+ (feed)       │  line_items(cart) · fulfillment · discount · identity · AP2 payment proof   │   (webhooks)
+  发现 feed    └────────────────────────────────────────────────────────────────────────────┘    订单售后
 ```
 
 See the full primer: [docs/ucp-primer.md](docs/ucp-primer.md).
@@ -68,7 +74,7 @@ loader at this repo.
 ```bash
 # Clone and copy a skill into your agent's skills directory
 git clone https://github.com/fxp/agentic-commerce-skills.git
-cp -r agentic-commerce-skills/skills/04-checkout/ucp-checkout-session ~/.claude/skills/
+cp -r agentic-commerce-skills/skills/03-checkout/ucp-checkout-session ~/.claude/skills/
 ```
 
 When a user asks the agent to do something matching a skill's `description`, the agent loads
@@ -95,12 +101,13 @@ agentic-commerce-skills/
 ├── docs/
 │   └── ucp-primer.md         # UCP / AP2 / A2A / MCP primer / 协议入门
 └── skills/
-    ├── 01-discovery/ucp-catalog-search/SKILL.md
-    ├── 02-cart/ucp-cart-builder/SKILL.md
-    ├── 03-identity/ucp-identity-linking/SKILL.md
-    ├── 04-checkout/ucp-checkout-session/SKILL.md
-    ├── 04-checkout/ap2-payment-mandate/SKILL.md
-    └── 05-orders/ucp-order-management/SKILL.md
+    ├── 01-discovery/ucp-product-discovery/SKILL.md
+    ├── 02-identity/ucp-identity-linking/SKILL.md
+    ├── 03-checkout/ucp-checkout-session/SKILL.md     # dev.ucp.shopping.checkout (cart lives here)
+    ├── 03-checkout/ucp-fulfillment/SKILL.md          # dev.ucp.shopping.fulfillment
+    ├── 03-checkout/ucp-discount/SKILL.md             # dev.ucp.shopping.discount
+    ├── 03-checkout/ap2-payment-mandate/SKILL.md      # AP2 mandates + UCP payment
+    └── 04-orders/ucp-order-management/SKILL.md       # dev.ucp.shopping.order
 ```
 
 ---

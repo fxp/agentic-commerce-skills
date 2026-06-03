@@ -25,28 +25,41 @@ and business logic; the agent gets standardized APIs. 商家始终是 **Merchant
 
 ---
 
-## 2. The five core capabilities / 五大核心能力
+## 2. The real capabilities / 真实能力集
 
-| Capability | 中文 | Primitive(s) |
-|-----------|------|--------------|
-| Catalog Search & Lookup | 目录搜索与查询 | `Product`, `Offer`, `Inventory` |
-| Cart Building | 购物车构建 | `Cart`, `LineItem` |
-| Identity Linking | 身份绑定 | `IdentityAuthorization` (OAuth 2.0) |
-| Checkout | 结算 | `CheckoutSession` |
-| Order Management | 订单管理 | `Order`, `OrderEvent`, `Refund` |
+Marketing materials describe UCP as "five capabilities" (catalog search, cart, identity,
+checkout, orders). The **technical spec** is organized differently — and two of those are not
+standalone capabilities. Here is what the spec actually declares in a profile's
+`ucp.capabilities`:
 
-These are the spine of this repo's `skills/` directory. 这五项即本库 `skills/` 的骨架。
+营销材料把 UCP 说成"五大能力",但**技术 spec** 的组织方式不同,其中两项并非独立能力。profile 的
+`ucp.capabilities` 实际声明的是:
+
+| Capability identifier | 中文 | Notes |
+|-----------------------|------|-------|
+| `dev.ucp.common.identity_linking` | 身份绑定 | OAuth 2.0 delegated authorization |
+| `dev.ucp.shopping.checkout` | 结算 | **Includes cart management + tax.** The cart = `line_items` of a checkout session |
+| `dev.ucp.shopping.fulfillment` | 履约 | Shipping/pickup methods, groups, options on the session |
+| `dev.ucp.shopping.discount` | 折扣 | Promo codes; surfaces as a `totals` entry `type:"discount"` |
+| `dev.ucp.shopping.order` | 订单 | Webhook-based post-purchase lifecycle |
+| *Payment Token Exchange* | 支付令牌交换 | PSP/Credential-Provider token exchange; pairs with AP2 mandates |
+
+> **There is no standalone `catalog`/`search` or `cart` capability.** Product *discovery* is
+> via the merchant's Merchant Center **product feed** (indexed by Google); the *cart* is the
+> `line_items` array inside a `dev.ucp.shopping.checkout` session.
+> **没有独立的目录/搜索或购物车能力**:发现靠商品 feed,购物车就是 checkout session 的 `line_items`。
 
 ### Implementation building blocks (Google surfaces) / Google 端落地组件
 
-1. **Merchant Center configuration** — product feed, shipping, returns.
-2. **Google Pay integration** — payment credentials via Google Wallet.
-3. **UCP profile publication** — capability discovery / service negotiation.
-4. **Native checkout** — three REST endpoints (create / update / complete session).
-5. **User identification** — guest checkout or OAuth 2.0 account linking.
-6. **Order lifecycle management** — webhook-based status sync.
+1. **Merchant Center configuration** — product feed (the *discovery* mechanism), shipping, returns.
+2. **Google Pay integration** — payment credentials via Google Wallet (a `payment_handler`).
+3. **UCP profile publication** — `/.well-known/ucp` declaring `ucp.services` + `ucp.capabilities`.
+4. **Native checkout** — `POST/PUT /checkout-sessions`, `…/complete`, `…/cancel` (PUT = full replace).
+5. **User identification** — guest checkout (`buyer` fields) or OAuth 2.0 account linking.
+6. **Order lifecycle management** — webhook events (created / shipped / delivered).
 
-> Not every spec feature is live on every Google surface. 规范中并非所有能力都已在各端上线。
+> Not every spec feature is live on every Google surface; UCP is versioned (e.g. `2026-04-08`).
+> 规范中并非所有能力都已在各端上线;UCP 按版本演进。
 
 ---
 
@@ -77,7 +90,7 @@ UCP is deliberately **composable** with the broader agent-protocol stack:
 
 Every payment authorization under UCP/AP2 is **provable**: backed by cryptographic proof
 that the user actually consented to *this* cart, at *this* price. This is what lets a merchant
-accept an agent-initiated transaction. The [`ap2-payment-mandate`](../skills/04-checkout/ap2-payment-mandate/SKILL.md)
+accept an agent-initiated transaction. The [`ap2-payment-mandate`](../skills/03-checkout/ap2-payment-mandate/SKILL.md)
 skill encodes how those mandates are produced and verified.
 
 UCP/AP2 下每笔支付授权都是**可证明的**：有用户对"这个购物车、这个价格"真实同意的密码学证明，
