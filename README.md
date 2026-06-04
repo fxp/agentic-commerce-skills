@@ -11,6 +11,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Skills](https://img.shields.io/badge/skills-7-success.svg)](SKILLS.md)
 [![Framework: UCP](https://img.shields.io/badge/framework-Google%20UCP-4285F4.svg)](docs/ucp-primer.md)
+[![Example: LangGraph agent](https://img.shields.io/badge/example-LangGraph%20agent-1f6f5c.svg)](examples/shopping-agent)
 
 ---
 
@@ -63,6 +64,32 @@ See the full primer: [docs/ucp-primer.md](docs/ucp-primer.md).
 
 ---
 
+## Runnable example: a LangGraph shopping agent / 可运行示例：LangGraph 购物 Agent
+
+Want to see the whole journey *transact*, not just read the specs?
+[**`examples/shopping-agent`**](examples/shopping-agent) is a self-contained, runnable
+demo that wires all 7 skills into a working agent:
+
+- a **LangGraph** agent that loads every `SKILL.md` into its prompt and backs each skill
+  with a tool that calls a real UCP REST endpoint;
+- a **mock UCP merchant** (FastAPI) implementing `/.well-known/ucp`, a product feed, the
+  five `/checkout-sessions` endpoints, AP2 **Ed25519** payment-mandate verification, and
+  order webhooks (`created → shipped → delivered`);
+- a **React** chat UI with a live inspector showing the checkout session, authoritative
+  totals, the signed AP2 payment, and order tracking.
+
+```bash
+cd examples/shopping-agent && ./run.sh   # backend :8000 + frontend :5173
+```
+
+It is driven by any OpenAI-compatible LLM (the demo uses BigModel / 智谱 GLM). See the
+example's [README](examples/shopping-agent/README.md) for the skill→tool mapping and setup.
+
+这是一个**可直接运行**的端到端示例：把全部 7 个 skill 接成一个 LangGraph Agent + 内置
+mock UCP 商家(FastAPI,含 AP2 Ed25519 验签与订单 webhook)+ React 对话前端。`./run.sh` 即起。
+
+---
+
 ## How to use these skills / 如何使用
 
 ### With Claude Code / Agent SDK
@@ -100,14 +127,18 @@ agentic-commerce-skills/
 ├── LICENSE
 ├── docs/
 │   └── ucp-primer.md         # UCP / AP2 / A2A / MCP primer / 协议入门
-└── skills/
-    ├── 01-discovery/ucp-product-discovery/SKILL.md
-    ├── 02-identity/ucp-identity-linking/SKILL.md
-    ├── 03-checkout/ucp-checkout-session/SKILL.md     # dev.ucp.shopping.checkout (cart lives here)
-    ├── 03-checkout/ucp-fulfillment/SKILL.md          # dev.ucp.shopping.fulfillment
-    ├── 03-checkout/ucp-discount/SKILL.md             # dev.ucp.shopping.discount
-    ├── 03-checkout/ap2-payment-mandate/SKILL.md      # AP2 mandates + UCP payment
-    └── 04-orders/ucp-order-management/SKILL.md       # dev.ucp.shopping.order
+├── skills/
+│   ├── 01-discovery/ucp-product-discovery/SKILL.md
+│   ├── 02-identity/ucp-identity-linking/SKILL.md
+│   ├── 03-checkout/ucp-checkout-session/SKILL.md     # dev.ucp.shopping.checkout (cart lives here)
+│   ├── 03-checkout/ucp-fulfillment/SKILL.md          # dev.ucp.shopping.fulfillment
+│   ├── 03-checkout/ucp-discount/SKILL.md             # dev.ucp.shopping.discount
+│   ├── 03-checkout/ap2-payment-mandate/SKILL.md      # AP2 mandates + UCP payment
+│   └── 04-orders/ucp-order-management/SKILL.md       # dev.ucp.shopping.order
+└── examples/
+    └── shopping-agent/       # runnable: LangGraph agent + mock UCP merchant + React UI
+        ├── backend/          # FastAPI: agent (/api/chat) + UCP merchant (/ucp/v1)
+        └── frontend/         # Vite + React chat UI & live commerce-state inspector
 ```
 
 ---

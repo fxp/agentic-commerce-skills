@@ -1,0 +1,20 @@
+[project]
+name = "ucp-shopping-agent"
+version = "0.1.0"
+description = "A LangGraph shopping agent that drives Google UCP commerce skills end-to-end"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "httpx>=0.27",
+    "langgraph>=0.2.50",
+    "langchain-core>=0.3.20",
+    "langchain-openai>=0.2.10",
+    "pydantic>=2.9",
+    "python-dotenv>=1.0",
+    "cryptography>=43.0",
+    "sse-starlette>=2.1",
+]
+
+[tool.uv]
+package = false
